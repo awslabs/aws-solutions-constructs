@@ -153,7 +153,7 @@ export class CloudFrontToS3 extends Construct {
     defaults.CheckCloudfrontS3Props(props);
     defaults.ValidateDistributionProps(this, props.cloudFrontDistributionProps);
 
-    let originS3Bucket: s3.IBucket;
+    let originBucket: s3.IBucket;
 
     if (!props.existingBucketObj) {
       const buildS3BucketResponse = defaults.buildS3Bucket(this, {
@@ -163,12 +163,12 @@ export class CloudFrontToS3 extends Construct {
       });
       this.s3Bucket = buildS3BucketResponse.bucket;
       this.s3LoggingBucket = buildS3BucketResponse.loggingBucket;
-      originS3Bucket = this.s3Bucket;
+      originBucket = this.s3Bucket;
     } else {
-      originS3Bucket = props.existingBucketObj;
+      originBucket = props.existingBucketObj;
     }
 
-    this.s3BucketInterface = originS3Bucket;
+    this.s3BucketInterface = originBucket;
 
     // Define the CloudFront Distribution
     const cloudFrontDistributionForS3Props: defaults.CreateCloudFrontDistributionForS3Props = {
@@ -194,12 +194,12 @@ export class CloudFrontToS3 extends Construct {
     }
 
     // Grant CloudFront permission to get the objects from the s3 bucket origin
-    originS3Bucket.addToResourcePolicy(
+    originBucket.addToResourcePolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions: ['s3:GetObject'],
         principals: [new iam.ServicePrincipal('cloudfront.amazonaws.com')],
-        resources: [originS3Bucket.arnForObjects('*')],
+        resources: [originBucket.arnForObjects('*')],
         conditions: {
           StringEquals: {
             'AWS:SourceArn': `arn:${Aws.PARTITION}:cloudfront::${Aws.ACCOUNT_ID}:distribution/${this.cloudFrontWebDistribution.distributionId}`
@@ -208,12 +208,12 @@ export class CloudFrontToS3 extends Construct {
       })
     );
 
-    originS3Bucket.addToResourcePolicy(
+    originBucket.addToResourcePolicy(
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions: ['s3:ListBucket'],
         principals: [new iam.ServicePrincipal('cloudfront.amazonaws.com')],
-        resources: [originS3Bucket.bucketArn],
+        resources: [originBucket.bucketArn],
         conditions: {
           StringEquals: {
             'AWS:SourceArn': `arn:${Aws.PARTITION}:cloudfront::${Aws.ACCOUNT_ID}:distribution/${this.cloudFrontWebDistribution.distributionId}`
