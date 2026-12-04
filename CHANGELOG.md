@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.107.1](https://github.com/awslabs/aws-solutions-constructs/compare/v2.107.0...v2.107.1) (2026-12-04)
+
 ## [2.107.0](https://github.com/awslabs/aws-solutions-constructs/compare/v2.106.0...v2.107.0) (2026-11-13)
 
 Built on CDK 2.276.0
